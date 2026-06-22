@@ -94,7 +94,8 @@ const ESRI_WORLD_IMAGERY_URL =
 const ESRI_CREDIT = 'Imagery © Esri, Maxar, Earthstar Geographics'
 const MAPTILER_SATELLITE_URL =
     'https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=o3JREHNnXex8WSPPm2BU'
-
+const LOCAL_IMAGERY_URL =
+    '/extensionv2/mbtiles/services/custom/tiles/{z}/{x}/{y}.png'
 const colorCoderMode = new ColorCoderMode(store)
 const colorCoderRange = new ColorCoderRange(store)
 
@@ -155,8 +156,13 @@ export default {
                         this.viewer = this.createViewer(true)
                         if (this.state.vehicle !== 'boat') {
                             try {
-                                // Self-hosted ArduPilot SRTM terrain (same origin), replaces ion.
-                                this.viewer.terrainProvider = await CesiumTerrainProvider.fromUrl('/quantized/')
+                                const terrainTimeout = new Promise((resolve, reject) => {
+                                    setTimeout(() => reject(new Error('terrain timeout')), 5000)
+                                })
+                                this.viewer.terrainProvider = await Promise.race([
+                                    CesiumTerrainProvider.fromUrl('/extensionv2/terrain/quantized/'),
+                                    terrainTimeout
+                                ])
                             } catch (e) {
                                 // Fall back to the ellipsoid so the 3D view still works.
                                 console.warn('quantized terrain unavailable, using ellipsoid:', e)
@@ -291,7 +297,7 @@ export default {
                         // No ion: custom keyless imagery list, and an empty terrain list so
                         // the base layer picker can't fall back to ion's Cesium World Terrain.
                         imageryProviderViewModels: imageryProviders,
-                        selectedImageryProviderViewModel: this.esriProvider,
+                        selectedImageryProviderViewModel: this.localImageryViewModel,
                         terrainProviderViewModels: [],
                         orderIndependentTranslucency: false,
                         useBrowserRecommendedResolution: false
@@ -338,6 +344,21 @@ export default {
                     })
                 }
             })
+            this.localImageryViewModel = new ProviderViewModel({
+                name: 'Local Imagery',
+                tooltip: 'Offline tiles served locally',
+                iconUrl: require('../assets/maptiler.png').default,
+                creationFunction: function () {
+                    return new UrlTemplateImageryProvider({
+                        url: LOCAL_IMAGERY_URL,
+                        // tilingScheme defaults to WebMercator — correct for standard XYZ tiles
+                        minimumLevel: 0,
+                        maximumLevel: 17,
+                        credit: 'Local'
+                    })
+                }
+            })
+            imageryProviders.push(this.localImageryViewModel)
             imageryProviders.push(this.esriProvider)
             imageryProviders.push(new ProviderViewModel({
                 name: 'StatKart',

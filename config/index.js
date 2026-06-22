@@ -28,6 +28,12 @@ module.exports = {
         changeOrigin:true,
         secure:true
       },
+      "/tiles/*": {
+        target: "http://172.17.0.1:8090/services/mbtiles/tiles",
+        changeOrigin: true,
+        secure: false,
+        pathRewrite: { '^/tiles': '' }
+      }
     },
 
     // Various Dev Server settings
