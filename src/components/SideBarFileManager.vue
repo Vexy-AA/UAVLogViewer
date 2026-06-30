@@ -260,7 +260,8 @@ export default {
                 this.downloadFileFromURL(event.data.url)
             }
         }
-        const url = document.location.search.split('?file=')[1]
+        const source = document.location.search || document.location.hash
+        const url = source.split('?file=')[1]
         if (url) {
             this.onLoadSample(decodeURIComponent(url))
         }
