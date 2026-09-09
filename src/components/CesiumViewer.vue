@@ -159,8 +159,16 @@ export default {
                                 const terrainTimeout = new Promise((resolve, reject) => {
                                     setTimeout(() => reject(new Error('terrain timeout')), 5000)
                                 })
+                                const terrainUrl = '/extensionv2/terrain/quantized/'
+                                const probe = await Promise.race([
+                                    fetch(terrainUrl + 'layer.json', { cache: 'no-store' }),
+                                    terrainTimeout
+                                ])
+                                if (!probe.ok) {
+                                    throw new Error('layer.json HTTP ' + probe.status)
+                                }
                                 this.viewer.terrainProvider = await Promise.race([
-                                    CesiumTerrainProvider.fromUrl('/extensionv2/terrain/quantized/'),
+                                    CesiumTerrainProvider.fromUrl(terrainUrl),
                                     terrainTimeout
                                 ])
                             } catch (e) {
@@ -220,7 +228,7 @@ export default {
                     const layers = this.viewer.scene.imageryLayers
                     const xofs = 0.00001
                     const options = {
-                        url: require('../assets/home2.png').default,
+                        url: require('../assets/home2.png'),
                         tileWidth: 1920,
                         tileHeight: 1080,
                         rectangle: Rectangle.fromDegrees(-48.530077110530044 + xofs, -27.490619277419633,
@@ -331,7 +339,7 @@ export default {
             const imageryProviders = []
             this.esriProvider = new ProviderViewModel({
                 name: 'Satellite (Esri)',
-                iconUrl: require('../assets/maptiler.png').default,
+                iconUrl: require('../assets/maptiler.png'),
                 tooltip: 'Esri World Imagery (satellite)',
                 creationFunction: function () {
                     return new UrlTemplateImageryProvider({
@@ -347,7 +355,7 @@ export default {
             this.localImageryViewModel = new ProviderViewModel({
                 name: 'Local Imagery',
                 tooltip: 'Offline tiles served locally',
-                iconUrl: require('../assets/maptiler.png').default,
+                iconUrl: require('../assets/maptiler.png'),
                 creationFunction: function () {
                     return new UrlTemplateImageryProvider({
                         url: LOCAL_IMAGERY_URL,
@@ -362,7 +370,7 @@ export default {
             imageryProviders.push(this.esriProvider)
             imageryProviders.push(new ProviderViewModel({
                 name: 'StatKart',
-                iconUrl: require('../assets/statkart.jpg').default,
+                iconUrl: require('../assets/statkart.jpg'),
                 tooltip: 'Statkart aerial imagery \nhttp://statkart.no/',
                 creationFunction: function () {
                     return new UrlTemplateImageryProvider({
@@ -373,7 +381,7 @@ export default {
             }))
             imageryProviders.push(new ProviderViewModel({
                 name: 'MapTiler',
-                iconUrl: require('../assets/maptiler.png').default,
+                iconUrl: require('../assets/maptiler.png'),
                 tooltip: 'Maptiler satellite imagery http://maptiler.com/',
                 creationFunction: function () {
                     return new UrlTemplateImageryProvider({
@@ -386,7 +394,7 @@ export default {
             }))
             imageryProviders.push(new ProviderViewModel({
                 name: 'Eniro',
-                iconUrl: require('../assets/eniro.png').default,
+                iconUrl: require('../assets/eniro.png'),
                 tooltip: 'Eniro aerial imagery \nhttp://map.eniro.com/',
                 creationFunction: function () {
                     return new UrlTemplateImageryProvider({
@@ -397,7 +405,7 @@ export default {
             }))
             imageryProviders.push(new ProviderViewModel({
                 name: 'OpenSeaMap',
-                iconUrl: require('../assets/openseamap.png').default,
+                iconUrl: require('../assets/openseamap.png'),
                 tooltip: 'OpenSeaMap Nautical Maps \nhttp://openseamap.org/',
                 parameters: {
                     transparent: 'true',
@@ -1495,18 +1503,18 @@ export default {
         getVehicleModel () {
             const type = this.state.vehicle
             if (type === 'submarine') {
-                return require('../assets/bluerovsimple.glb').default
+                return require('../assets/bluerovsimple.glb')
             }
             if (type === 'quadcopter+') {
-                return require('../assets/quadp.glb').default
+                return require('../assets/quadp.glb')
             }
             if (type === 'quadcopterx' || type === 'quadcopter') {
-                return require('../assets/quadx.glb').default
+                return require('../assets/quadx.glb')
             }
             if (type === 'boat') {
-                return require('../assets/boat.glb').default
+                return require('../assets/boat.glb')
             }
-            return require('../assets/plane.glb').default
+            return require('../assets/plane.glb')
         },
         loadTrajectory (source) {
             this.waitForMessages([source]).then(() => {

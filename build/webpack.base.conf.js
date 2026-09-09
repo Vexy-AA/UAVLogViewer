@@ -65,14 +65,17 @@ module.exports = {
         resolve('node_modules/mavlink_common_v1.0/parsers')]
       },
       {
+        type: 'javascript/auto',
         test: /\.(png|jpe?g|gif)(\?.*)?$/,
         loader: 'url-loader',
         options: {
           limit: 10000,
+          esModule: false,
           name: utils.assetsPath('img/[name].[hash:7].[ext]')
         }
       },
       {
+        type: 'javascript/auto',
         test: /\.(svg)$/i,
         use: [
           {
@@ -84,18 +87,22 @@ module.exports = {
         ],
       },
       {
+        type: 'javascript/auto',
         test: /\.(mp4|webm|ogg|mp3|wav|flac|aac|glb|tlog)(\?.*)?$/,
         loader: 'url-loader',
         options: {
           limit: 10000,
+          esModule: false,
           name: utils.assetsPath('media/[name].[hash:7].[ext]')
         }
       },
       {
+        type: 'javascript/auto',
         test: /\.(woff2?|eot|ttf|otf)(\?.*)?$/,
         loader: 'url-loader',
         options: {
           limit: 10000,
+          esModule: false,
           name: utils.assetsPath('fonts/[name].[hash:7].[ext]')
         }
       }

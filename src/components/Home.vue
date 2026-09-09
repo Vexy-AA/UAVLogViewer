@@ -58,7 +58,6 @@
 </template>
 
 <script>
-import isOnline from 'is-online'
 import Plotly from '@/components/Plotly.vue'
 import CesiumViewer from '@/components/CesiumViewer.vue'
 import Sidebar from '@/components/Sidebar.vue'
@@ -86,7 +85,9 @@ export default {
         this.state.timeAttitude = []
         this.state.timeAttitudeQ = []
         this.state.currentTrajectory = []
-        isOnline().then(a => { this.state.isOnline = a })
+        // Imagery and terrain are served locally by BlueOS; internet is never required.
+        // Always use the full viewer (base layer picker + local imagery + terrain).
+        this.state.isOnline = true
     },
     beforeDestroy () {
         this.$eventHub.$off('messages')

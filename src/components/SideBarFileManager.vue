@@ -70,7 +70,7 @@ export default {
             let url
             if (file === 'sample') {
                 this.state.file = 'sample'
-                url = require('../assets/vtol.tlog').default
+                url = require('../assets/vtol.tlog')
                 this.state.logType = 'tlog'
             } else {
                 url = file
